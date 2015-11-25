@@ -12,8 +12,8 @@ Furthermore, extra data is increased to be of arbitrary length (but conforms to 
 
 #### Section 2: Data references
 - `transactionsRoot`: The root hash of the transactions trie.
-- `extraDataHash`: The hash of the extradata segment of the block.
 - `unclesHash`: The hash of the uncles segment of the block.
+- `extraDataHash`: The hash of the extradata segment of the block.
 
 #### Section 3: Transaction execution information
 - `stateRoot`: The root hash of the final state after executing this block.
@@ -30,7 +30,7 @@ Furthermore, extra data is increased to be of arbitrary length (but conforms to 
 The block header format `BlockHeader` is:
 
 ```
-[parentHash, timestamp, number, author, transactionsRoot, extraDataHash, unclesHash, stateRoot, receiptsRoot, logBloom, gasUsed, gasLimit, difficulty, nonce, mixHash]
+[parentHash, timestamp, number, author, transactionsRoot, unclesHash, extraDataHash, stateRoot, receiptsRoot, logBloom, gasUsed, gasLimit, difficulty, nonce, mixHash]
 ```
 
 # New Block
