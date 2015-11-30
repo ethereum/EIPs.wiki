@@ -5,10 +5,10 @@
 
 [DELEGATE_CALL](https://github.com/ethereum/EIPs/issues/23) and EIP 2 should be ready for testing by Dec 20.  
 
-## Tabled 
+### Tabled 
 Serenity Currency and Crypto Abstraction
 
-## Meeting 1 2015-11-30
+## Meeting 1 - 2015-11-30
 Deceit in go-land
 Deceit in cpp-land
 Deceit in js-land
