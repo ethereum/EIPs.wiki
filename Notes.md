@@ -8,4 +8,18 @@
 ## Tabled 
 Serenity Currency and Crypto Abstraction
 
+## Meeting 1 2015-11-30
+Deceit in go-land
+Deceit in cpp-land
+Deceit in js-land
 
+Changes in delegat_call 
+- remove value parameter
+
+Discussed
+- EIP - 69 
+- EIP - 70
+
+Possible Change to EIP 101: 
+split Call and Send Value
+-rewrite rule for breaking 
