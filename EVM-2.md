@@ -46,9 +46,9 @@ For Ethereum we can  consider each contract as a module therefore we can have an
 * No need for a explicit module definition
 
 ### Metering
-Metering can initial be accomplished by injecting the counting code into the AST then passing the modified AST to a wasm VM. Modifying the AST is done by traversing the AST and adding a gas check immediately after each branch condition and at the start of functions and loops. For a more performant  version gas counting could possibly be done at the VM directly. But from [initial trials](https://github.com/wanderer/wast-parser/blob/master/inject.js) injecting gas at the AST level does not greatly affect performance. Since the gas counting code must be protected it would have to be implemented separate module. 
+Metering can initial be accomplished by injecting the counting code into the AST then passing the modified AST to a wasm VM. Modifying the AST is done by traversing the AST and adding a gas check immediately after each branch condition and at the start of functions and loops. For a more performant  version gas counting could possibly be done at the VM directly. But from [initial trials](https://github.com/wanderer/eth2wasm) injecting gas at the AST level does not greatly affect performance. Since the gas counting code must be protected it would have to be implemented in a separate module. 
 
-###Ethereum Specific Opcodes
+### Ethereum Specific Opcodes
 
 * call_delegate
 * call_code
@@ -127,15 +127,7 @@ The `br` and `br_if` constructs express low-level branching. Branches that exit 
 
 
 ### [Linear Memory](https://github.com/WebAssembly/design/blob/master/AstSemantics.md#linear-memory)
-The main storage of a WebAssembly instance, called the *linear memory*, is a
-contiguous, byte-addressable range of memory spanning from offset `0` and
-extending for `memory_size` bytes which can be dynamically grown by
-[`grow_memory`](AstSemantics.md#resizing). The linear memory can be considered to
-be an untyped array of bytes, and it is unspecified how embedders map this array
-into their process' own [virtual memory][]. The linear memory is sandboxed; it
-does not alias the execution engine's internal data structures, the execution
-stack, local variables, or other process memory. The initial state of linear
-memory is specified by the [module](Modules.md#linear-memory-section).
+The main storage of a WebAssembly instance, called the *linear memory*, is a contiguous, byte-addressable range of memory spanning from offset `0` and extending for `memory_size` bytes which can be dynamically grown by [`grow_memory`](https://github.com/WebAssembly/design/blob/master/AstSemantics.md#resizing). The linear memory can be considered to be an untyped array of bytes, and it is unspecified how embedders map this array into their process' own [virtual memory][]. The linear memory is sandboxed; it does not alias the execution engine's internal data structures, the execution stack, local variables, or other process memory. The initial state of linear memory is specified by the [module](https://github.com/WebAssembly/design/blob/master/Modules.md#linear-memory-section).
 
   [virtual memory]: https://en.wikipedia.org/wiki/Virtual_memory
 
@@ -150,15 +142,11 @@ Linear memory access is accomplished with explicit load and store operators. Int
 
 Stores have an additional input operand which is the value to store to memory. Like loads, integer stores may specify a smaller storage size than the operand size in which case integer wrapping is implied.
 
-* `i32.store8`: wrap i32 to i8 and store 1 byte
-* `i32.store16`: wrap i32 to i16 and store 2 bytes
-* `i32.store`: (no conversion) store 4 bytes
-* `i64.store8`: wrap i64 to i8 and store 1 byte
-* `i64.store16`: wrap i64 to i16 and store 2 bytes
-* `i64.store32`: wrap i64 to i32 and store 4 bytes
-* `i64.store`: (no conversion) store 8 bytes
-* `f32.store`: (no conversion) store 4 bytes
-* `f64.store`: (no conversion) store 8 bytes
+
+* `store8`: wrap i64 to i8 and store 1 byte
+* `store16`: wrap i64 to i16 and store 2 bytes
+* `store32`: wrap i64 to i32 and store 4 bytes
+* `store`: (no conversion) store 8 bytes
 
 ### Local variables
 Each function has a fixed, pre-declared number of local variables which occupy a single index space local to the function. Parameters are addressed as local variables. Local variables do not have addresses and are not aliased by linear memory. Local variables have value types and are initialized to the appropriate zero value for their type at the beginning of the function, except parameters which are initialized to the values of the arguments passed to the function. Local variables can be  thought of as registers
@@ -198,7 +186,7 @@ A module can:
 Further attention to the binary encode can be tracked here. Currently wasm only has an early [binary encoding spec](https://docs.google.com/document/d/1-G11CnMA0My20KI9D7dBR6ZCPOBCRD0oCH6SHCPFGx0/edit?pref=2&pli=1).
 Its ends up being fairly easy to follow. But not all of the features are relevant to Ethereum so some iteration can be done there. An overview of binary encoding can be seen [here](https://github.com/WebAssembly/design/blob/master/BinaryEncoding.md).
 
-### Rationale
+## Rationale
 * Faster. [Here are the benchmarks results](https://github.com/wanderer/wasm-to-llvm-prototype/blob/master/results.md). The benchmarks are based of off [wasm-to-llvm-prototype](https://github.com/WebAssembly/wasm-to-llvm-prototype). It compares a Wasm JIT based on LLVM to a EVM JIT which is also uses LLVM.
 * Maybe Smaller.  Using the code from the benchmarks I compared the binary size. The results are that WASM was 29% smaller. But there is not enough real world data to be confident of this result. Also It compares handwritten WASM to EVM generated by solidity. 
 * Toolchain Compatibility. LLVM front-end.
@@ -215,7 +203,7 @@ Its ends up being fairly easy to follow. But not all of the features are relevan
 * Easier to JIT
 * Although most early computers used stack or accumulator-style architectures, virtually every new architecture designed after 1980 uses a load-store register architecture. The major reasons for the emergence of general-purpose register (GPR) computers are twofold. First, registers—like other forms of storage internal to the processor—are faster than memory. Second, registers are more efficient for a compiler to use than other forms of internal storage. For example, on a register computer the expression (A * B) – (B * C) – (A * D) may be evaluated by doing the multiplications in any order, which may be more efficient because of the location of the operands or because of pipelining concerns. Nevertheless, on a stack computer the hardware must evaluate the expression in only one order, since operands are hidden on the stack, and it may have to load an operand multiple times. More importantly, registers can be used to hold variables. When variables are allocated to registers, the memory traffic reduces, the program speeds up (since registers are faster than memory), and the code density improves (since a register can be named with fewer bits than can a memory location). [Reference](http://www.cpp.edu/~kding/materials/Computer%20Architecture%20A%20Quantitative%20Approach%20(5th%20edition).pdf ) 
 
-*  (Java is stack based.) "Java byte-codes have additional disadvantages. Directly mapping byte-codes onto the underlying architecture is much more difficult than generating machine instructions from an abstract syntax-tree. Code generators that are based on a high-level representation do not have to deal with unfavorable peculiarities of Java byte-codes but can tailor their output towards advanced and specific processor features, such as special purpose instructions, size of register sets, and cache architectures. This is especially true for today's most common RISC processors which are less suited for byte-code's heavily used stack operations. [Reference](ftp://ftp.cis.upenn.edu/pub/cis700/public_html/papers/Kistler96.pdf)
+*  (Java is stack based.) "Java byte-codes have additional disadvantages. Directly mapping byte-codes onto the underlying architecture is much more difficult than generating machine instructions from an abstract syntax-tree. Code generators that are based on a high-level representation do not have to deal with unfavorable peculiarities of Java byte-codes but can tailor their output towards advanced and specific processor features, such as special purpose instructions, size of register sets, and cache architectures. This is especially true for today's most common RISC processors which are less suited for byte-code's heavily used stack operations. Reference ftp://ftp.cis.upenn.edu/pub/cis700/public_html/papers/Kistler96.pdf
 * [The design of the Inferno virtual machine](http://herpolhode.com/rob/hotchips.html)
 * [Virtual Machine Showdown: Stack Versus Registers](http://static.usenix.org/events/vee05/full_papers/p153-yunhe.pdf)
 
@@ -231,9 +219,9 @@ A 64 bit word size would map to real world hardware. Most the time we don’t ne
 While the complete EIP is not implemented many pieces of it are. 
 
 * [EVM vs C vs wasm Benchmarks](https://github.com/wanderer/wasm-to-llvm-prototype)
-* [Test Gas injection script](https://github.com/wanderer/wast-parser/blob/master/inject.js). 
+* [Test Gas injection script](https://github.com/wanderer/eth2wasm). 
 
-There are many Wasm implementations here are a few.
+There are several Wasm implementations; here are a few.
 * [wasm-to-llvm-prototype](https://github.com/WebAssembly/wasm-to-llvm-prototype)
 * [wasm-jit-prototype; Another LLVM based prototype](https://github.com/WebAssembly/wasm-jit-prototype)
 * [the reference implemention in Ocmal](https://github.com/WebAssembly/spec)
@@ -241,8 +229,8 @@ There are many Wasm implementations here are a few.
 ## References
 * [wams's design docs](https://github.com/WebAssembly/design)
 * [googles binary encoding](https://docs.google.com/document/d/1-G11CnMA0My20KI9D7dBR6ZCPOBCRD0oCH6SHCPFGx0/edit?pref=2&pli=1)
-* [A Tree-Based Alternative to Java Byte-Code](ftp://ftp.cis.upenn.edu/pub/cis700/public_html/papers/Kistler96.pdf)
+* A Tree-Based Alternative to Java Byte-Code - ftp://ftp.cis.upenn.edu/pub/cis700/public_html/papers/Kistler96.pdf
 * [JavaTrees](http://central.kaserver5.org/Kasoft/Typeset/JavaTree/Pt06.html#Head363)
-* [Adaptive Compression of Syntax Trees and Iterative Dynamic Code Optimization: Two Basic Technologies for Mobile-Object Systems](ftp://ftp.cis.upenn.edu/pub/cis700/public_html/papers/Franz97b.pdf)
+* Adaptive Compression of Syntax Trees and Iterative Dynamic Code Optimization: Two Basic Technologies for Mobile-Object Systems -ftp://ftp.cis.upenn.edu/pub/cis700/public_html/papers/Franz97b.pdf
 * [Virtual Machine Showdown: Stack Versus Registe](http://static.usenix.org/events/vee05/full_papers/p153-yunhe.pdf)
 * [Computer Architecture A Quantitative Approach (5th edition)](http://www.cpp.edu/~kding/materials/Computer%20Architecture%20A%20Quantitative%20Approach%20(5th%20edition).pdf)
