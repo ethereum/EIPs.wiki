@@ -10,11 +10,13 @@ Getting people thinking in terms of interrupts should make one of two things hap
 
 Middleware (solidity, web3.js) can go its own way obviously, but at least this sets the standard.
 
-On that note, I'd like to see middleware adopt a five-way model here:
+On that note, I'd like to see middleware adopt a five-way model here.
 
-- `this.<function>(dest, params)`: Sets the const-flag, uses all gas. No state changes may happen as a result of this. **Reentrancy-safe**.
-- `this.send(dest, params)`: Sends funds providing a bare minimum of gas. **No re-entrancy possible**.
-- `this.message(dest, params)`: Sends funds, sets `max_depth` to 0. **No re-entrancy possible**.
-- `this.post(dest, params)`: Like send, except that further state transitions in the current execution are moved to precede it. It's non-trivial to get right, but basically, you'd buffer up all the operands (including the pointed-to memory if necessary). Always "succeeds". **Reentrancy-safe**.
-- `this.post_or_throw(dest, params)`: Same as `post`, except would throw if `CALL` fails. **Reentrancy-safe**.
-- `this.interrupt(dest, params)`: DANGEROUS: defaults to using all gas, returns something, executes immediately. UNSAFE. Just like what happens currently.
+All assume `dest` is either `object.method` or `object` (for the fallback).
+
+- `dest(params)`: Sets the const-flag, uses all gas. No state changes may happen as a result of this. **Reentrancy-safe**.
+- `dest.send(value, params)`: Sends funds to fallback function, providing a bare minimum of gas. **No re-entrancy possible**.
+- `dest.message(value, params)`: Sends funds to `<function>`. Sets `max_depth` to 0. **No re-entrancy possible**.
+- `dest.post(value, params)`: Like send, except that further state transitions in the current execution are moved to precede it. It's non-trivial to get right, but basically, you'd buffer up all the operands (including the pointed-to memory if necessary). Always "succeeds". **Reentrancy-safe**.
+- `dest.post_or_throw(value, params)`: Same as `post`, except would throw if `CALL` fails. **Reentrancy-safe**.
+- `dest.interrupt(value, params)`: DANGEROUS: defaults to using all gas, returns something, executes immediately. UNSAFE. Just like what happens currently.
