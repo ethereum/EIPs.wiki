@@ -15,8 +15,8 @@ On that note, I'd like to see middleware adopt a five-way model here.
 All assume `dest` is either `object.method` or `object` (for the fallback).
 
 - `dest(params)`: Sets the const-flag, uses all gas. No state changes may happen as a result of this. **Reentrancy-safe**.
-- `dest.send(value, params)`: Sends funds to fallback function, providing a bare minimum of gas. **No re-entrancy possible**.
-- `dest.message(value, params)`: Sends funds to `<function>`. Sets `max_depth` to 0. **No re-entrancy possible**.
-- `dest.post(value, params)`: Like send, except that further state transitions in the current execution are moved to precede it. It's non-trivial to get right, but basically, you'd buffer up all the operands (including the pointed-to memory if necessary). Always "succeeds". **Reentrancy-safe**.
+- `dest.send(value, params)`: Sends funds along with message, providing a bare minimum of gas. **No re-entrancy possible**.
+- `dest.message(value, params)`: Sends funds with message. Sets `max_depth` to 0. **No re-entrancy possible**.
+- `dest.post(value, params)`: Like send, except that further state transitions in the current execution are moved to precede it. It's non-trivial to get right, but basically, you'd buffer up all the operands (including the pointed-to memory if necessary) and leave the dispatch until the end of the message. Always "succeeds". **Reentrancy-safe**.
 - `dest.post_or_throw(value, params)`: Same as `post`, except would throw if `CALL` fails. **Reentrancy-safe**.
 - `dest.interrupt(value, params)`: DANGEROUS: defaults to using all gas, returns something, executes immediately. UNSAFE. Just like what happens currently.
