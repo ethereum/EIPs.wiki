@@ -12,7 +12,7 @@ Middleware (solidity, web3.js) can go its own way obviously, but at least this s
 
 On that note, I'd like to see middleware adopt a five-way model here:
 
-- `this.<function>(dest, params)`: Sets the const-flag, uses all gas. No state changes may happen as a result of this. Reentrant-safe.
+- `this.<function>(dest, params)`: Sets the const-flag, uses all gas. No state changes may happen as a result of this. **Reentrancy-safe**.
 - `this.send(dest, params)`: Sends funds providing a bare minimum of gas. **No re-entrancy possible**.
 - `this.message(dest, params)`: Sends funds, sets `max_depth` to 0. **No re-entrancy possible**.
 - `this.post(dest, params)`: Like send, except that further state transitions in the current execution are moved to precede it. It's non-trivial to get right, but basically, you'd buffer up all the operands (including the pointed-to memory if necessary). Always "succeeds". **Reentrancy-safe**.
