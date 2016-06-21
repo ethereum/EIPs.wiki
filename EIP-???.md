@@ -1,4 +1,8 @@
-Rename `CALL`/`call` to `INT`/interrupt in all canon material.
+New opcode: `INT`/interrupt.
+
+Like `CALL` except takes a further parameter: `max_depth` - this limits the amount of further `CALL`s/`INT`s/`CREATE`s/`CALLCODE`s/`DELEGATECALL`s which can be done. Set to `0` and the interuptee cannot itself make an `INT` call.
+
+Consider also including `const` param to remove the need for `STATIC_CALL` (see Vitalik's EIP). Also, consider adding further params to remove the need for `DELEGATECALL` and `CALLCODE`. Eventually all could be preprocessed into `INT` and a later hard-fork would remove `CALL`/`CALLCODE`/`DELEGATECALL`.
 
 ### Rationale
 
