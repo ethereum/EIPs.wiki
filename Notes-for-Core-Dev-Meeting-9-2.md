@@ -12,7 +12,7 @@ https://pad.riseup.net/p/poPmdTm3ACas
 	* waiting for pairing OPs 
 * SEND ALL GAS: negative two's complement sounds nice, needs a bit more investigation
 * Gas costs for return memory: Proposal B looks like it will reach consensus, still need voices from ethcore and ?
-
+* Transaction spam: block limits and/or other mechanisms in the scope of Serenity (to ponder on), mainly to avoid junk circulating the network long term.
 
 
 ### Mist Swappable backends
